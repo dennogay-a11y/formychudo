@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Для тебя, моё Чудо ✨</title>
+    <link rel="preconnect" href="https://googleapis.com">
+    <link rel="preconnect" href="https://gstatic.com" crossorigin>
+    <link href="https://googleapis.com" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: radial-gradient(circle at center, #2b070c 0%, #090506 100%);
+            color: #f5e6c8;
+            font-family: 'Montserrat', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .glow {
+            position: absolute;
+            width: 340px;
+            height: 340px;
+            background: radial-gradient(circle, rgba(212, 175, 55, 0.16) 0%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .card {
+            position: relative;
+            z-index: 1;
+            width: 92%;
+            max-width: 420px;
+            background: linear-gradient(145deg, rgba(22, 10, 13, 0.94), rgba(10, 6, 7, 0.98));
+            border: 1px solid rgba(212, 175, 55, 0.45);
+            border-radius: 22px;
+            padding: 32px 26px 36px;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85), 0 0 25px rgba(158, 17, 36, 0.25);
+            backdrop-filter: blur(10px);
+        }
+
+        .progress-bar {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 28px;
+        }
+
+        .progress-step {
+            flex: 1;
+            height: 3px;
+            background: rgba(212, 175, 55, 0.2);
+            border-radius: 3px;
+            transition: background 0.4s ease;
+        }
+
+        .progress-step.active {
+            background: linear-gradient(90deg, #d4af37, #f3e5ab);
+            box-shadow: 0 0 8px rgba(212, 175, 55, 0.6);
+        }
+
+        .slide {
+            display: none;
+            animation: fadeIn 0.6s ease forwards;
+        }
+
+        .slide.active {
+            display: block;
+        }
+
+        .ornament {
+            font-size: 20px;
+            color: #d4af37;
+            margin-bottom: 12px;
+            opacity: 0.85;
+        }
+
+        .subtitle {
+            font-size: 11px;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: #d4af37;
+            margin-bottom: 14px;
+            opacity: 0.9;
+        }
+
+        h1 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 34px;
+            font-weight: 700;
+            line-height: 1.15;
+            background: linear-gradient(90deg, #f3e5ab, #d4af37, #f3e5ab);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 18px;
+        }
+
+        p {
+            font-size: 15px;
+            line-height: 1.65;
+            color: #e8dcc8;
+            font-weight: 300;
+            margin-bottom: 28px;
+        }
+
+        .gold-text {
+            color: #d4af37;
+            font-weight: 600;
+        }
+
+        .buttons {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 14px;
+            min-height: 52px;
+            position: relative;
+        }
+
+        button {
+            padding: 14px 28px;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 13.5px;
+            font-weight: 600;
+            letter-spacing: 0.8px;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            border: none;
+        }
+
+        .next-btn, #yesBtn {
+            background: linear-gradient(135deg, #9e1124 0%, #680815 100%);
+            color: #f8e5b2;
+            border: 1px solid #d4af37;
+            box-shadow: 0 5px 20px rgba(158, 17, 36, 0.5);
+            z-index: 2;
+        }
+
+        .next-btn:hover, #yesBtn:hover {
+            transform: scale(1.04);
+            box-shadow: 0 8px 25px rgba(212, 175, 55, 0.4);
+        }
+
+        #noBtn {
+            background: rgba(255, 255, 255, 0.05);
+            color: #a89984;
+            border: 1px solid rgba(212, 175, 55, 0.25);
+            z-index: 3;
+            transition: left 0.25s ease, top 0.25s ease;
+        }
+
+        .ticket-box {
+            margin: 20px 0 22px;
+            padding: 16px;
+            border: 1px dashed rgba(212, 175, 55, 0.6);
+            border-radius: 14px;
+            background: rgba(158, 17, 36, 0.12);
+        }
+
+        .ticket-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(212, 175, 55, 0.15);
+            font-size: 13.5px;
+        }
+
+        .ticket-row:last-child {
+            border-bottom: none;
+        }
+
+        .ticket-label {
+            color: #a89984;
+        }
+
+        .ticket-value {
+            color: #f3e5ab;
+            font-weight: 600;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .sparkle {
+            position: fixed;
+            width: 6px;
+            height: 6px;
+            background: #d4af37;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 99;
+            animation: fall 2.5s linear forwards;
+        }
+
+        @keyframes fall {
+            0% { transform: translateY(-10vh) scale(1); opacity: 1; }
+            100% { transform: translateY(110vh) scale(0.3); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="glow"></div>
+
+    <div class="card">
+        <div class="progress-bar">
+            <div class="progress-step active"></div>
+            <div class="progress-step"></div>
+            <div class="progress-step"></div>
+            <div class="progress-step"></div>
+            <div class="progress-step"></div>
+            <div class="progress-step"></div>
+        </div>
+
+        <!-- Слайд 1 -->
+        <div class="slide active" id="slide1">
+            <div class="subtitle">Только для тебя</div>
+            <h1>Привет, моё Чудо ✨</h1>
+            <p>
+                Я сделал эту маленькую страницу специально для тебя, <span class="gold-text">дорогая</span>. Прежде чем задать один важный вопрос, мне просто хочется напомнить, как сильно я тобой восхищаюсь...
+            </p>
+            <button class="next-btn" onclick="goToSlide(2)">Открыть →</button>
+        </div>
+
+        <!-- Слайд 2 -->
+        <div class="slide" id="slide2">
+            <div class="ornament">✦</div>
+            <div class="subtitle">Восхищение I</div>
+            <h1>Твоя редкая красота</h1>
+            <p>
+                В тебе есть удивительный магнетизм и природная грация. От твоего взгляда, линий и того, как ты держишься, просто невозможно оторваться.
+            </p>
+            <button class="next-btn" onclick="goToSlide(3)">Дальше →</button>
+        </div>
+
+        <!-- Слайд 3 -->
+        <div class="slide" id="slide3">
+            <div class="ornament">✦</div>
+            <div class="subtitle">Восхищение II</div>
+            <h1>Ты прекрасна в любом образе</h1>
+            <p>
+                Будь то вечерний выход, в котором от тебя захватывает дух, или уютный спокойный вечер без лишнего пафоса — ты всегда остаёшься невероятной, <span class="gold-text">любимая</span>.
+            </p>
+            <button class="next-btn" onclick="goToSlide(4)">И ещё кое-что →</button>
+        </div>
+
+        <!-- Слайд 4 -->
+        <div class="slide" id="slide4">
+            <div class="ornament">✦</div>
+            <div class="subtitle">Восхищение III</div>
+            <h1>Твоя особенная энергия</h1>
+            <p>
+                Рядом с тобой любой обычный день превращается в событие. Ты — моё главное вдохновение и самое настоящее чудо в моей жизни.
+            </p>
+            <button class="next-btn" onclick="goToSlide(5)">К главному вопросу →</button>
+        </div>
+
+        <!-- Слайд 5: Приглашение -->
+        <div class="slide" id="slide5">
+            <div class="subtitle">Персональное приглашение</div>
+            <h1>Проведём этот вечер вместе?</h1>
+            <p>
+                Без суеты — только вкусный ужин, красивая атмосфера и ты напротив.<br><br>
+                Поедешь со мной сегодня в <span class="gold-text">22:00</span> в ресторан, <span class="gold-text">дорогая</span>?
+            </p>
+            <div class="buttons">
+                <button id="yesBtn">Да, с удовольствием</button>
+                <button id="noBtn">Нет</button>
+            </div>
+        </div>
+
+        <!-- Слайд 6: Билет -->
+        <div class="slide" id="slide6">
+            <div class="subtitle">Бронь подтверждена</div>
+            <h1>Это будет волшебный вечер ❤️</h1>
+            <p>Я знал, что ты согласишься, <span class="gold-text">любимая</span>. Просто будь самой собой — об остальном я уже позаботился.</p>
+            
+            <div class="ticket-box">
+                <div class="ticket-row">
+                    <span class="ticket-label">Для кого:</span>
+                    <span class="ticket-value">Моего Чуда</span>
+                </div>
+                <div class="ticket-row">
+                    <span class="ticket-label">Когда:</span>
+                    <span class="ticket-value">Сегодня, 22:00</span>
+                </div>
+                <div class="ticket-row">
+<div class="ticket-row">
+                    <span class="ticket-label">Место:</span>
+                    <span class="ticket-value">Уютный ресторан</span>
+                </div>
+                <div class="ticket-row">
+                    <span class="ticket-label">Дресс-код:</span>
+                    <span class="ticket-value">Твоя улыбка</span>
+                </div>
+            </div>
+
+            <p style="font-size: 13px; margin-bottom: 0; color: #d4af37;">
+                Напиши мне «Еду!», чтобы я за тобой заехал ✨
+            </p>
+        </div>
+    </div>
+
+    <script>
+        const steps = document.querySelectorAll('.progress-step');
+        const noBtn = document.getElementById('noBtn');
+        const yesBtn = document.getElementById('yesBtn');
+
+        function goToSlide(slideNumber) {
+            document.querySelectorAll('.slide').forEach(s => s.classList.remove('active'));
+            document.getElementById('slide' + slideNumber).classList.add('active');
+
+            steps.forEach((step, index) => {
+                if (index < slideNumber) {
+                    step.classList.add('active');
+                } else {
+                    step.classList.remove('active');
+                }
+            });
+        }
+
+        const phrases = [
+            "Точно нет?",
+            "Подумай ещё :)",
+            "Не туда жмёшь!",
+            "Кнопка сломалась",
+            "Ну пожааалуйста",
+            "Попробуй другую"
+        ];
+        let count = 0;
+
+        function moveButton(e) {
+            if (e) e.preventDefault();
+
+            if (noBtn.parentNode !== document.body) {
+                document.body.appendChild(noBtn);
+            }
+
+            const maxX = window.innerWidth - noBtn.offsetWidth - 20;
+            const maxY = window.innerHeight - noBtn.offsetHeight - 20;
+
+            const randomX = Math.max(20, Math.floor(Math.random() * maxX));
+            const randomY = Math.max(20, Math.floor(Math.random() * maxY));
+
+            noBtn.style.position = 'fixed';
+            noBtn.style.left = randomX + 'px';
+            noBtn.style.top = randomY + 'px';
+
+            noBtn.innerText = phrases[count % phrases.length];
+            count++;
+        }
+
+        noBtn.addEventListener('mouseover', moveButton);
+        noBtn.addEventListener('touchstart', moveButton, { passive: false });
+        noBtn.addEventListener('click', moveButton);
+
+        yesBtn.addEventListener('click', () => {
+            noBtn.style.display = 'none';
+            goToSlide(6);
+            createSparkles();
+        });
+
+        function createSparkles() {
+            const colors = ['#d4af37', '#ff2a4b', '#f3e5ab', '#ffffff'];
+            for (let i = 0; i < 65; i++) {
+                setTimeout(() => {
+                    const sparkle = document.createElement('div');
+                    sparkle.classList.add('sparkle');
+                    sparkle.style.left = Math.random() * 100 + 'vw';
+                    sparkle.style.background = colors[Math.floor(Math.random() * colors.length)];
+                    sparkle.style.width = (Math.random() * 6 + 4) + 'px';
+                    sparkle.style.height = sparkle.style.width;
+                    sparkle.style.animationDuration = (Math.random() * 1.5 + 1.5) + 's';
+                    document.body.appendChild(sparkle);
+                    setTimeout(() => sparkle.remove(), 3000);
+                }, i * 30);
+            }
+        }
+    </script>
+</body>
+</html>
